@@ -1,34 +1,20 @@
-# AstroNvim Template
+# Neovim Configuration
 
-**NOTE:** This is for AstroNvim v4+
+Personal Neovim configuration based on [LazyVim](https://www.lazyvim.org/).
 
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
+## Layout
 
-## 🛠️ Installation
+- `init.lua` bootstraps `lua/config/lazy.lua`.
+- `lua/config/` contains LazyVim options, keymaps, autocmds, and lazy.nvim setup.
+- `lua/plugins/` contains local plugin overrides and additions.
+- `lua/plugins/java/` contains the Bazel-aware `nvim-jdtls` integration.
+- `tests/` contains focused headless tests for custom helpers.
 
-#### Make a backup of your current nvim and shared folder
-
-```shell
-mv ~/.config/nvim ~/.config/nvim.bak
-mv ~/.local/share/nvim ~/.local/share/nvim.bak
-mv ~/.local/state/nvim ~/.local/state/nvim.bak
-mv ~/.cache/nvim ~/.cache/nvim.bak
-```
-
-#### Create a new user repository from this template
-
-Press the "Use this template" button above to create a new repository to store your user configuration.
-
-You can also just clone this repository directly if you do not want to track your user configuration in GitHub.
-
-#### Clone the repository
+## Verification
 
 ```shell
-git clone https://github.com/<your_user>/<your_repository> ~/.config/nvim
-```
-
-#### Start Neovim
-
-```shell
-nvim
+nvim --headless +qa
+nvim --headless -u NONE -l tests/jdtls_refresh_spec.lua
+nvim --headless -u NONE -l tests/jdtls_spec.lua
+nvim --headless -u NONE -l tests/rust_run_single_spec.lua
 ```

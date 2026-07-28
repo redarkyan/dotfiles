@@ -18,14 +18,29 @@ local function tmpdir()
   return p
 end
 
-local function read(path)
-  return table.concat(vim.fn.readfile(path), "\n")
-end
+local function read(path) return table.concat(vim.fn.readfile(path), "\n") end
 
 local function touch_java(dir, rel)
   local full = dir .. "/" .. rel
   vim.fn.mkdir(vim.fn.fnamemodify(full, ":h"), "p")
   vim.fn.writefile({ "class X{}" }, full)
+end
+
+local function source_roots(root_dir)
+  local roots = {}
+  for _, rel in ipairs { "src/main/java", "src/test/java", "java", "src" } do
+    if vim.fn.isdirectory(root_dir .. "/" .. rel) == 1 then
+      local has_child = false
+      for _, existing in ipairs(roots) do
+        if vim.startswith(existing, rel .. "/") then
+          has_child = true
+          break
+        end
+      end
+      if not has_child then table.insert(roots, rel) end
+    end
+  end
+  return roots
 end
 
 local function write_eclipse_project(root_dir, jars)
@@ -43,16 +58,7 @@ local function write_eclipse_project(root_dir, jars)
   }, root_dir .. "/.project")
 
   local cp = { '<?xml version="1.0" encoding="UTF-8"?>', "<classpath>" }
-  local src_rels = {}
-  for _, rel in ipairs { "src/main/java", "src/test/java", "java", "src" } do
-    if vim.fn.isdirectory(root_dir .. "/" .. rel) == 1 then
-      table.insert(src_rels, rel)
-    end
-  end
-  if #src_rels == 0 then
-    table.insert(src_rels, ".")
-  end
-  for _, rel in ipairs(src_rels) do
+  for _, rel in ipairs(source_roots(root_dir)) do
     table.insert(cp, '  <classpathentry kind="src" path="' .. rel .. '"/>')
   end
   table.insert(cp, '  <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>')
@@ -70,14 +76,14 @@ local function classpath_has_lib(root_dir)
   return table.concat(vim.fn.readfile(f), "\n"):find('kind="lib"', 1, true) ~= nil
 end
 
-print("\n── write_eclipse_project ──")
+print "\n── write_eclipse_project ──"
 
 do
   local root = tmpdir()
   write_eclipse_project(root, {})
-  ok("stub: .project at package root",   vim.fn.filereadable(root .. "/.project") == 1)
+  ok("stub: .project at package root", vim.fn.filereadable(root .. "/.project") == 1)
   ok("stub: .classpath at package root", vim.fn.filereadable(root .. "/.classpath") == 1)
-  ok("stub: no lib entries",             not classpath_has_lib(root))
+  ok("stub: no lib entries", not classpath_has_lib(root))
 end
 
 do
@@ -92,11 +98,11 @@ do
   vim.fn.mkdir(root .. "/src/test/java", "p")
   write_eclipse_project(root, {})
   local cp = read(root .. "/.classpath")
-  ok("maven: src/main/java entry",    cp:find('"src/main/java"', 1, true) ~= nil)
-  ok("maven: src/test/java entry",    cp:find('"src/test/java"', 1, true) ~= nil)
-  ok("maven: paths are relative",     cp:find('path="/', 1, true) == nil,
-     "no absolute paths in kind=src entries")
-  ok("maven: no .. relative paths",   cp:find('path="%.%.', 1, false) == nil)
+  ok("maven: src/main/java entry", cp:find('"src/main/java"', 1, true) ~= nil)
+  ok("maven: src/test/java entry", cp:find('"src/test/java"', 1, true) ~= nil)
+  ok("maven: no parent src entry", cp:find('kind="src" path="src"', 1, true) == nil)
+  ok("maven: paths are relative", cp:find('path="/', 1, true) == nil, "no absolute paths in kind=src entries")
+  ok("maven: no .. relative paths", cp:find('path="%.%.', 1, false) == nil)
 end
 
 do
@@ -104,32 +110,30 @@ do
   touch_java(root, "com/example/Foo.java")
   write_eclipse_project(root, {})
   local cp = read(root .. "/.classpath")
-  ok("flat: falls back to \".\"",     cp:find('kind="src" path="."', 1, true) ~= nil)
-  ok("flat: paths are relative",      cp:find('path="/', 1, true) == nil)
+  ok("flat: no source root fallback", cp:find('kind="src"', 1, true) == nil)
+  ok("flat: paths are relative", cp:find('path="/', 1, true) == nil)
 end
 
 do
   local root = tmpdir()
   write_eclipse_project(root, {})
   local cp = read(root .. "/.classpath")
-  ok("empty: falls back to \".\"",    cp:find('kind="src" path="."', 1, true) ~= nil)
-  ok("empty: JRE_CONTAINER present",  cp:find("JRE_CONTAINER", 1, true) ~= nil)
+  ok("empty: no source root fallback", cp:find('kind="src"', 1, true) == nil)
+  ok("empty: JRE_CONTAINER present", cp:find("JRE_CONTAINER", 1, true) ~= nil)
 end
 
 do
   local root = tmpdir() .. "/my-service"
   vim.fn.mkdir(root, "p")
   write_eclipse_project(root, {})
-  ok(".project: name = dir name",
-     read(root .. "/.project"):find("<name>my-service</name>", 1, true) ~= nil)
+  ok(".project: name = dir name", read(root .. "/.project"):find("<name>my-service</name>", 1, true) ~= nil)
 end
 
 do
   local root = tmpdir()
   write_eclipse_project(root, {})
   local cp = read(root .. "/.classpath")
-  ok("output: project-relative .nvim/.jdtls-bin",
-     cp:find('kind="output" path=".nvim/.jdtls-bin"', 1, true) ~= nil)
+  ok("output: project-relative .nvim/.jdtls-bin", cp:find('kind="output" path=".nvim/.jdtls-bin"', 1, true) ~= nil)
 end
 
 print(string.format("\n%d passed, %d failed", pass, fail))

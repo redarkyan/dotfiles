@@ -11,12 +11,3 @@ index 4c1505b..d1e6864 100644
      ret = ret .. value .. ' '
    end
  
-@@ -56,7 +56,7 @@ end
- ---@param args rustaceanvim.RARunnableArgs
- ---@return boolean
- local function is_valid_test(args)
--  local is_not_cargo_check = args.cargoArgs[1] ~= 'check'
-+  local is_not_cargo_check = args.cargoArgs ~= nil and args.cargoArgs[1] ~= 'check'
-   return is_not_cargo_check
- end
- 

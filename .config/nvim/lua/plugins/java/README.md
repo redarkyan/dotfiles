@@ -1,18 +1,19 @@
 # Java / jdtls configuration
 
-Bazel-aware Java LSP setup built on [nvim-jdtls](https://github.com/mfussenegger/nvim-jdtls) and [astrocommunity.pack.java](https://github.com/AstroNvim/astrocommunity).
+Bazel-aware Java LSP setup built on [nvim-jdtls](https://github.com/mfussenegger/nvim-jdtls) and LazyVim's Java extra.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `jdtls.lua` | jdtls server config, Bazel root detection, automatic classpath generation |
-| `config.lua` | Community pack import, `google-java-format`, LSP tweaks, user commands, statusline component |
-| `../../scripts/bazel-jdtls-classpath.sh` | Shell script called by `jdtls.lua` to build a Bazel target and extract transitive JARs |
+| `config.lua` | `google-java-format` integration and statusline component |
+| `../../jdtls_refresh.lua` | jdtls project reload helpers and `:JdtlsRefreshClasspath` cache/workspace reset |
+| `../../../scripts/bazel-jdtls-classpath.sh` | Shell script called by `jdtls.lua` to build a Bazel target and extract transitive JARs |
 
 ## Requirements
 
-- **Java** managed by [SDKMAN](https://sdkman.io/) — the active candidate at `~/.sdkman/candidates/java/current` is used both to launch jdtls and as the `JavaSE-25` runtime.
+- **Java 25** managed by [SDKMAN](https://sdkman.io/) — jdtls is launched with the first installed `~/.sdkman/candidates/java/25*` candidate, falling back to `current` only if no Java 25 candidate is installed. The current Mason jdtls bundle requires Java 25 at launch.
 - **jdtls** installed by Mason (`:MasonInstall jdtls`).
 - **google-java-format** installed by Mason (`:MasonInstall google-java-format`).
 - **Bazel** in `$PATH` — required only for Bazel projects; Maven/Gradle projects work without it.
@@ -30,11 +31,11 @@ On first open of a Java file inside a Bazel package (`BUILD.bazel` present):
 1. A stub `.project` / `.classpath` is written to the package root so jdtls starts in project mode immediately.
 2. After a 2-second debounce (to let jdtls initialise), the nearest `java_library` target in that package is located via `bazel query`.
 3. `scripts/bazel-jdtls-classpath.sh` builds that target and uses `bazel cquery` to collect all transitive compile JARs.
-4. `.classpath` is overwritten with the real JARs and jdtls restarts to index them.
+4. `.classpath` is overwritten with the real JARs and jdtls is asked to reload project configuration without stopping the language server.
 
-On subsequent opens the `.classpath` already contains JARs, so no rebuild or restart occurs.
+On subsequent opens the `.classpath` already contains JARs, so no rebuild occurs.
 
-Build progress is shown in the statusline as `⟳ built/total` while the Bazel build runs.
+Build progress is shown in the statusline as `built/total` while the Bazel build runs.
 
 The generated `.project` and `.classpath` files live inside the Bazel package directory. Add them to `.gitignore` (or `.git/info/exclude`) if your repo does not already ignore them:
 
@@ -48,22 +49,23 @@ The generated `.project` and `.classpath` files live inside the Bazel package di
 
 | Command | Description |
 |---|---|
-| `:JdtlsRefreshClasspath` | Delete `.project` / `.classpath`, stop jdtls, and reopen the buffer to trigger a full classpath rebuild. Use this after adding or changing Bazel dependencies. |
+| `:JdtlsRefreshClasspath` | Delete `.project` / `.classpath`, stop jdtls, wait for shutdown, delete the package workspace and classpath cache, then restart jdtls through the Java `FileType` autocmd. Use this after adding or changing Bazel dependencies. |
 | `:JdtlsBuildLog` | Open the Bazel build log (`~/.cache/nvim/jdtls-bazel/build.log`) in a bottom split with auto-reload. Useful for diagnosing classpath build failures. |
 
 ## Formatting
 
-Formatting is handled by **google-java-format** via `none-ls` — jdtls's built-in formatter is disabled. Format with the standard AstroNvim binding (`<Leader>lf`) or on save if `format_on_save` is enabled.
+Formatting is handled by **google-java-format** via `none-ls`; jdtls's built-in formatter is disabled. Format with LazyVim's standard format command or on save if formatting on save is enabled.
 
 Pass `--skip-reflowing-long-strings` by default to avoid unwanted rewrapping of string literals.
 
 ## Customisation
 
-**Change the Java version** — edit the `JavaSE-25` entry in `jdtls.lua`:
+**Change the Java version** — keep the launcher runtime new enough for the installed Mason jdtls bundle, then edit the runtime entry in `jdtls.lua`:
 
 ```lua
+local java_home = jdtls_java_home()
 opts.settings.java.configuration.runtimes = {
-  { name = "JavaSE-21", path = java_home, default = true },
+  { name = java_runtime_name(java_home), path = java_home, default = true },
 }
 ```
 
