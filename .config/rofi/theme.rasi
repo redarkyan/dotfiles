@@ -1,0 +1,93 @@
+* {
+    bg:          #282c34;
+    bg-alt:      #21252b;
+    bg-hover:    #3e4451;
+    fg:          #abb2bf;
+    fg-dim:      #5c6370;
+    accent:      #61afef;
+    urgent:      #e06c75;
+
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "FiraCode Sans 16";
+}
+
+window {
+    width:            520px;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    8px;
+    padding:          14px;
+}
+
+mainbox {
+    spacing:          10px;
+    children:         [ inputbar, listview ];
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius:    6px;
+    padding:          8px 12px;
+    spacing:          10px;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color:       @accent;
+    font:             "FiraCode Sans Mono 16";
+}
+
+entry {
+    placeholder:       "Search apps...";
+    placeholder-color: @fg-dim;
+    text-color:        @fg;
+}
+
+listview {
+    lines:            7;
+    columns:          1;
+    fixed-height:     true;
+    scrollbar:        false;
+    spacing:          4px;
+}
+
+element {
+    padding:          7px 10px;
+    spacing:          10px;
+    border-radius:    6px;
+    orientation:      horizontal;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color:       @bg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    text-color:       @urgent;
+}
+
+element selected.urgent {
+    background-color: @urgent;
+    text-color:       @bg;
+}
+
+element-icon {
+    size:             20px;
+    vertical-align:   0.5;
+}
+
+element-text {
+    vertical-align:   0.5;
+    text-color:       inherit;
+}
+
