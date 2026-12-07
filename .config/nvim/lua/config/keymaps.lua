@@ -1,11 +1,3 @@
-vim.keymap.set("n", "]b", "<cmd>bnext<cr>", { desc = "Next buffer" })
-vim.keymap.set("n", "[b", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
-
-vim.keymap.set("n", "<leader>bd", function()
-  local ok, snacks = pcall(require, "snacks")
-  if ok and snacks.bufdelete then
-    snacks.bufdelete()
-  else
-    vim.cmd "bdelete"
-  end
-end, { desc = "Delete buffer" })
+-- Keymaps are automatically loaded on the VeryLazy event
+-- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
+-- Add any additional keymaps here

@@ -1,16 +1,8 @@
-# macOS metadata
-.DS_Store
-
-# Local logs
+tt.*
+.tests
+doc/tags
+debug
+.repro
+foo.*
 *.log
-
-# Machine-specific tool permissions
-/.claude/settings.local.json
-
-# Locally installed or vendored Neovim packages
-/pack/
-
-# Keep reusable lessons, exclude session-specific task ledgers
-!/tasks/
-/tasks/*
-!/tasks/lessons.md
+data

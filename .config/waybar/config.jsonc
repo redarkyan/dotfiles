@@ -1,0 +1,96 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin-top": 8,
+  "margin-left": 24,
+  "margin-right": 24,
+  "spacing": 8,
+
+  "modules-left": [
+    "sway/workspaces",
+    "sway/mode",
+    "sway/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "pulseaudio",
+    "memory",
+    "cpu",
+    "network",
+    "battery",
+    "tray"
+  ],
+
+  "sway/workspaces": {
+    "disable-scroll": true,
+    "all-outputs": false,
+    "format": "{name}"
+  },
+
+  "sway/mode": {
+    "format": " {}"
+  },
+
+  "sway/window": {
+    "max-length": 40,
+    "format": "{title}"
+  },
+
+  "clock": {
+    "interval": 1,
+    "format": "  {:%a %b %d  %H:%M}",
+    "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+  },
+
+  "pulseaudio": {
+    "format": "<span color='#56b6c2'>{icon}</span>  {volume}%",
+    "format-muted": "<span color='#5c6370'>  muted</span>",
+    "format-icons": {
+      "default": ["", "", ""]
+    },
+    "on-click-right": "pavucontrol"
+  },
+
+  "memory": {
+    "interval": 2,
+    "format": "<span color='#c678dd'> </span> {percentage}%"
+  },
+
+  "cpu": {
+    "interval": 2,
+    "format": "<span color='#98c379'> </span> {usage:2}%"
+  },
+
+  "network": {
+    "interval": 3,
+    "format-wifi": "  {essid}",
+    "format-ethernet": "    {ifname}",
+    "format-linked": "    {ifname} (No IP)",
+    "format-disconnected": "<span color='#5c6370'>    disconnected</span>",
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}"
+  },
+
+  "battery": {
+    "bat": "BAT1",
+    "adapter": "ACAD",
+    "interval": 5,
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "<span color='#98c379'>{icon}</span> {capacity}%",
+    "format-charging": "<span color='#e5c07b'>{icon}</span> {capacity}%",
+    "format-full": "<span color='#98c379'>  100%</span>",
+    "format-icons": ["", "", "", "", ""]
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  }
+}
+
